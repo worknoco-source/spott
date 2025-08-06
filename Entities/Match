@@ -1,0 +1,38 @@
+{
+  "name": "Match",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "description": "ID of the user who initiated the match"
+    },
+    "matched_user_id": {
+      "type": "string",
+      "description": "ID of the user being matched with"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "matched",
+        "passed"
+      ],
+      "default": "pending",
+      "description": "Status of the match"
+    },
+    "interaction_type": {
+      "type": "string",
+      "enum": [
+        "like",
+        "pass",
+        "super_like"
+      ],
+      "description": "Type of interaction"
+    }
+  },
+  "required": [
+    "user_id",
+    "matched_user_id",
+    "interaction_type"
+  ]
+}

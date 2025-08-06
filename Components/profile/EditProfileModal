@@ -1,0 +1,234 @@
+
+import React, { useState } from "react";
+import { X, Save } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+
+const FITNESS_GOALS = [
+  "weight_loss", "muscle_gain", "strength", "endurance", "flexibility", "general_fitness"
+];
+
+const WORKOUT_STYLES = [
+  "weightlifting", "cardio", "crossfit", "yoga", "pilates", "martial_arts", "running", "cycling"
+];
+
+const EXPERIENCE_LEVELS = ["beginner", "intermediate", "advanced", "expert"];
+
+export default function EditProfileModal({ isOpen, onClose, currentUser, onSave }) {
+  const [formData, setFormData] = useState({
+    age: currentUser?.age || "",
+    bio: currentUser?.bio || "",
+    location: currentUser?.location || "",
+    gym_name: currentUser?.gym_name || "",
+    fitness_goals: currentUser?.fitness_goals || [],
+    workout_style: currentUser?.workout_style || [],
+    experience_level: currentUser?.experience_level || "",
+    max_bench: currentUser?.max_bench || "",
+    max_squat: currentUser?.max_squat || "",
+    max_deadlift: currentUser?.max_deadlift || ""
+  });
+  
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleInputChange = (field, value) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const handleMultiSelectChange = (field, value) => {
+    setFormData(prev => {
+      const currentValues = prev[field] || [];
+      const newValues = currentValues.includes(value)
+        ? currentValues.filter(v => v !== value)
+        : [...currentValues, value];
+      return { ...prev, [field]: newValues };
+    });
+  };
+
+  const handleSubmit = async () => {
+    setIsSubmitting(true);
+    
+    const cleanedData = {
+      ...formData,
+      age: formData.age ? parseInt(formData.age) : null,
+      max_bench: formData.max_bench ? parseInt(formData.max_bench) : null,
+      max_squat: formData.max_squat ? parseInt(formData.max_squat) : null,
+      max_deadlift: formData.max_deadlift ? parseInt(formData.max_deadlift) : null
+    };
+    
+    await onSave(cleanedData);
+    setIsSubmitting(false);
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="max-w-md mx-auto max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="flex items-center justify-between">
+            <span>Edit Profile</span>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onClose}
+              className="text-gray-400 hover:text-gray-600"
+            >
+              <X className="w-5 h-5" />
+            </Button>
+          </DialogTitle>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          {/* Basic Info */}
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="age">Age</Label>
+              <Input
+                id="age"
+                type="number"
+                value={formData.age}
+                onChange={(e) => handleInputChange('age', e.target.value)}
+                placeholder="25"
+              />
+            </div>
+            <div>
+              <Label htmlFor="experience">Experience</Label>
+              <Select value={formData.experience_level} onValueChange={(value) => handleInputChange('experience_level', value)}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select level" />
+                </SelectTrigger>
+                <SelectContent>
+                  {EXPERIENCE_LEVELS.map(level => (
+                    <SelectItem key={level} value={level}>
+                      {level.charAt(0).toUpperCase() + level.slice(1)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <div>
+            <Label htmlFor="location">Location</Label>
+            <Input
+              id="location"
+              value={formData.location}
+              onChange={(e) => handleInputChange('location', e.target.value)}
+              placeholder="New York, NY"
+            />
+          </div>
+
+          <div>
+            <Label htmlFor="gym">Gym</Label>
+            <Input
+              id="gym"
+              value={formData.gym_name}
+              onChange={(e) => handleInputChange('gym_name', e.target.value)}
+              placeholder="Planet Fitness"
+            />
+          </div>
+
+          <div>
+            <Label htmlFor="bio">Bio</Label>
+            <Textarea
+              id="bio"
+              value={formData.bio}
+              onChange={(e) => handleInputChange('bio', e.target.value)}
+              placeholder="Tell us about yourself..."
+              className="min-h-20"
+            />
+          </div>
+
+          {/* Fitness Stats */}
+          <div className="grid grid-cols-3 gap-4">
+            <div>
+              <Label htmlFor="bench">Bench (lbs)</Label>
+              <Input
+                id="bench"
+                type="number"
+                value={formData.max_bench}
+                onChange={(e) => handleInputChange('max_bench', e.target.value)}
+                placeholder="225"
+              />
+            </div>
+            <div>
+              <Label htmlFor="squat">Squat (lbs)</Label>
+              <Input
+                id="squat"
+                type="number"
+                value={formData.max_squat}
+                onChange={(e) => handleInputChange('max_squat', e.target.value)}
+                placeholder="315"
+              />
+            </div>
+            <div>
+              <Label htmlFor="deadlift">Deadlift (lbs)</Label>
+              <Input
+                id="deadlift"
+                type="number"
+                value={formData.max_deadlift}
+                onChange={(e) => handleInputChange('max_deadlift', e.target.value)}
+                placeholder="405"
+              />
+            </div>
+          </div>
+
+          {/* Goals */}
+          <div>
+            <Label>Fitness Goals</Label>
+            <div className="grid grid-cols-2 gap-2 mt-2">
+              {FITNESS_GOALS.map(goal => (
+                <Button
+                  key={goal}
+                  type="button"
+                  variant={formData.fitness_goals.includes(goal) ? "default" : "outline"}
+                  size="sm"
+                  className="text-xs justify-start"
+                  onClick={() => handleMultiSelectChange('fitness_goals', goal)}
+                >
+                  {goal.replace('_', ' ')}
+                </Button>
+              ))}
+            </div>
+          </div>
+
+          {/* Workout Styles */}
+          <div>
+            <Label>Workout Styles</Label>
+            <div className="grid grid-cols-2 gap-2 mt-2">
+              {WORKOUT_STYLES.map(style => (
+                <Button
+                  key={style}
+                  type="button"
+                  variant={formData.workout_style.includes(style) ? "default" : "outline"}
+                  size="sm"
+                  className="text-xs justify-start"
+                  onClick={() => handleMultiSelectChange('workout_style', style)}
+                >
+                  {style.replace('_', ' ')}
+                </Button>
+              ))}
+            </div>
+          </div>
+
+          {/* Submit Button */}
+          <Button
+            onClick={handleSubmit}
+            disabled={isSubmitting}
+            className="w-full bg-blue-500 hover:bg-blue-600"
+          >
+            <Save className="w-4 h-4 mr-2" />
+            {isSubmitting ? "Saving..." : "Save Changes"}
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

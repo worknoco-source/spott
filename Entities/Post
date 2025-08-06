@@ -1,0 +1,46 @@
+{
+  "name": "Post",
+  "type": "object",
+  "properties": {
+    "content": {
+      "type": "string",
+      "description": "Post content/caption"
+    },
+    "photos": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Array of photo URLs"
+    },
+    "workout_type": {
+      "type": "string",
+      "enum": [
+        "weightlifting",
+        "cardio",
+        "crossfit",
+        "yoga",
+        "pilates",
+        "martial_arts",
+        "running",
+        "cycling",
+        "other"
+      ],
+      "description": "Type of workout posted"
+    },
+    "likes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Array of user IDs who liked the post"
+    },
+    "location": {
+      "type": "string",
+      "description": "Gym or location where workout happened"
+    }
+  },
+  "required": [
+    "content"
+  ]
+}

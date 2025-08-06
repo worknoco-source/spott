@@ -1,0 +1,36 @@
+import React from "react";
+import { motion } from "framer-motion";
+import { Award, Trophy, Star, Target } from "lucide-react";
+import { format } from "date-fns";
+
+const iconMap = {
+  award: Award,
+  trophy: Trophy,
+  star: Star,
+  target: Target
+};
+
+export default function AchievementCard({ achievement }) {
+  const IconComponent = iconMap[achievement.icon] || Award;
+  
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: -20 }}
+      animate={{ opacity: 1, x: 0 }}
+      className="flex items-center space-x-3 p-3 bg-gray-50 rounded-xl"
+    >
+      <div className="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center">
+        <IconComponent className="w-5 h-5 text-yellow-600" />
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className="font-medium text-gray-900 text-sm">{achievement.title}</p>
+        <p className="text-gray-600 text-xs">{achievement.description}</p>
+        {achievement.date && (
+          <p className="text-gray-500 text-xs mt-1">
+            {format(new Date(achievement.date), 'MMM d, yyyy')}
+          </p>
+        )}
+      </div>
+    </motion.div>
+  );
+}

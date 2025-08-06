@@ -1,0 +1,145 @@
+
+import React, { useState } from "react";
+import { motion } from "framer-motion";
+import { Camera, MapPin, X, Image } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+
+const WORKOUT_TYPES = [
+  "weightlifting",
+  "cardio", 
+  "crossfit",
+  "yoga",
+  "pilates",
+  "martial_arts",
+  "running",
+  "cycling",
+  "other"
+];
+
+export default function CreatePostModal({ isOpen, onClose, onCreatePost, currentUser }) {
+  const [content, setContent] = useState("");
+  const [location, setLocation] = useState("");
+  const [workoutType, setWorkoutType] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleSubmit = async () => {
+    if (!content.trim()) return;
+    
+    setIsSubmitting(true);
+    
+    const postData = {
+      content: content.trim(),
+      location: location.trim() || null,
+      workout_type: workoutType || null,
+      photos: [], // Could be extended to handle photo uploads
+      likes: []
+    };
+    
+    await onCreatePost(postData);
+    
+    // Reset form
+    setContent("");
+    setLocation("");
+    setWorkoutType("");
+    setIsSubmitting(false);
+  };
+
+  const isValid = content.trim().length > 0;
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="max-w-md mx-auto">
+        <DialogHeader>
+          <DialogTitle className="flex items-center justify-between">
+            <span>New Post</span>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onClose}
+              className="text-gray-400 hover:text-gray-600"
+            >
+              <X className="w-5 h-5" />
+            </Button>
+          </DialogTitle>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          {/* User Info */}
+          <div className="flex items-center space-x-3">
+            <div className="w-10 h-10 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center">
+              <span className="text-white font-semibold text-sm">
+                {currentUser?.full_name?.[0]?.toUpperCase() || 'U'}
+              </span>
+            </div>
+            <div>
+              <p className="font-semibold text-gray-900 text-sm">
+                {currentUser?.full_name || 'You'}
+              </p>
+            </div>
+          </div>
+
+          {/* Content Input */}
+          <Textarea
+            placeholder="Share your workout experience..."
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+            className="min-h-24 resize-none border-gray-200 focus:border-blue-300 focus:ring-blue-200"
+            maxLength={500}
+          />
+          <p className="text-xs text-gray-500 text-right">
+            {content.length}/500
+          </p>
+
+          {/* Location Input */}
+          <div className="relative">
+            <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Input
+              placeholder="Add location (optional)"
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+              className="pl-10 border-gray-200 focus:border-blue-300 focus:ring-blue-200"
+            />
+          </div>
+
+          {/* Workout Type */}
+          <Select value={workoutType} onValueChange={setWorkoutType}>
+            <SelectTrigger className="border-gray-200 focus:border-blue-300 focus:ring-blue-200">
+              <SelectValue placeholder="Select workout type (optional)" />
+            </SelectTrigger>
+            <SelectContent>
+              {WORKOUT_TYPES.map(type => (
+                <SelectItem key={type} value={type}>
+                  {type.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          {/* Photo Upload Placeholder */}
+          <div className="border-2 border-dashed border-gray-200 rounded-lg p-6 text-center">
+            <Camera className="w-8 h-8 text-gray-400 mx-auto mb-2" />
+            <p className="text-sm text-gray-500">Photo upload coming soon</p>
+          </div>
+
+          {/* Submit Button */}
+          <Button
+            onClick={handleSubmit}
+            disabled={!isValid || isSubmitting}
+            className="w-full bg-blue-500 hover:bg-blue-600 disabled:bg-gray-300"
+          >
+            {isSubmitting ? "Posting..." : "Share Post"}
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

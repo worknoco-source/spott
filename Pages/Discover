@@ -1,0 +1,200 @@
+
+import React, { useState, useEffect } from "react";
+import { User, Match } from "@/entities/all";
+import { motion, AnimatePresence } from "framer-motion";
+import { Handshake, X, MapPin, Dumbbell, Star, Award, Sparkles } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+
+import ProfileCard from "../components/discover/ProfileCard";
+import MatchModal from "../components/discover/MatchModal";
+
+// Sample profiles for demo
+const SAMPLE_PROFILES = [
+  {
+    id: "sample1",
+    full_name: "Alex Rodriguez",
+    age: 28,
+    bio: "Fitness enthusiast and personal trainer. Always looking for new workout partners to push each other to the next level! 💪",
+    location: "Los Angeles, CA",
+    profile_photos: ["https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=600&fit=crop&crop=face"],
+    gym_name: "Gold's Gym Venice",
+    fitness_goals: ["muscle_gain", "strength"],
+    workout_style: ["weightlifting", "crossfit"],
+    experience_level: "advanced",
+    max_bench: 315,
+    max_squat: 405,
+    max_deadlift: 495
+  },
+  {
+    id: "sample2",
+    full_name: "Sarah Chen",
+    age: 26,
+    bio: "Yoga instructor by day, weightlifter by night. Love mixing different workout styles to stay balanced and strong ✨",
+    location: "San Francisco, CA",
+    profile_photos: ["https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400&h=600&fit=crop&crop=face"],
+    gym_name: "Equinox Market Street",
+    fitness_goals: ["flexibility", "strength", "general_fitness"],
+    workout_style: ["yoga", "weightlifting", "pilates"],
+    experience_level: "intermediate",
+    max_bench: 135,
+    max_squat: 185,
+    max_deadlift: 225
+  },
+  {
+    id: "sample3",
+    full_name: "Marcus Johnson",
+    age: 32,
+    bio: "Former college athlete turned CrossFit coach. Love high-intensity workouts and helping others reach their fitness goals 🔥",
+    location: "Austin, TX",
+    profile_photos: ["https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&h=600&fit=crop&crop=face"],
+    gym_name: "CrossFit Central",
+    fitness_goals: ["endurance", "strength"],
+    workout_style: ["crossfit", "running", "weightlifting"],
+    experience_level: "expert",
+    max_bench: 275,
+    max_squat: 365,
+    max_deadlift: 425
+  },
+  {
+    id: "sample4",
+    full_name: "Emily Watson",
+    age: 24,
+    bio: "New to weightlifting but super motivated! Looking for patient workout partners to help me learn proper form and technique 🌟",
+    location: "Denver, CO",
+    profile_photos: ["https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400&h=600&fit=crop&crop=face"],
+    gym_name: "24 Hour Fitness",
+    fitness_goals: ["muscle_gain", "general_fitness"],
+    workout_style: ["weightlifting", "cardio"],
+    experience_level: "beginner",
+    max_bench: 95,
+    max_squat: 115,
+    max_deadlift: 135
+  }
+];
+
+export default function Discover() {
+  const [currentUser, setCurrentUser] = useState(null);
+  const [profiles, setProfiles] = useState(SAMPLE_PROFILES);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [showMatch, setShowMatch] = useState(false);
+  const [lastMatch, setLastMatch] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const loadData = async () => {
+    try {
+      const user = await User.me();
+      setCurrentUser(user);
+    } catch (error) {
+      console.error("Error loading user:", error);
+      // Set a sample current user for demo purposes if User.me() fails
+      setCurrentUser({
+        id: "current_user_demo", // Using a unique ID to avoid conflict with sample profiles
+        full_name: "You",
+        email: "you@fitconnect.com"
+      });
+    }
+    setIsLoading(false);
+  };
+
+  const handleAction = async (action) => {
+    if (currentIndex >= profiles.length) return;
+
+    const targetUser = profiles[currentIndex];
+
+    try {
+      await Match.create({
+        user_id: currentUser.id,
+        matched_user_id: targetUser.id,
+        interaction_type: action,
+        status: 'pending'
+      });
+
+      if (action === 'like' || action === 'super_like') {
+        // Simulate a match 30% of the time for demo
+        if (Math.random() < 0.3) {
+          setLastMatch(targetUser);
+          setShowMatch(true);
+        }
+      }
+
+      setCurrentIndex(prev => prev + 1);
+    } catch (error) {
+      console.error("Error creating match:", error);
+      // Still advance to next profile even if match creation fails
+      setCurrentIndex(prev => prev + 1);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-pulse">
+          <Dumbbell className="w-8 h-8 text-blue-500 animate-bounce" />
+        </div>
+      </div>
+    );
+  }
+
+  if (currentIndex >= profiles.length) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center px-6 text-center">
+        <div className="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mb-6">
+          <Sparkles className="w-10 h-10 text-blue-500" />
+        </div>
+        <h2 className="text-2xl font-bold text-gray-900 mb-3">You're all caught up!</h2>
+        <p className="text-gray-600 mb-8">Check back later for more potential matches</p>
+        <Button 
+          onClick={() => setCurrentIndex(0)}
+          className="bg-blue-500 hover:bg-blue-600"
+        >
+          Start Over
+        </Button>
+      </div>
+    );
+  }
+
+  const currentProfile = profiles[currentIndex];
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100">
+      {/* Header */}
+      <div className="flex items-center justify-between p-6 bg-white shadow-sm">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">FitConnect</h1>
+          <p className="text-sm text-gray-500">Find your gym partner</p>
+        </div>
+        <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+          <Dumbbell className="w-5 h-5 text-blue-500" />
+        </div>
+      </div>
+
+      {/* Profile Cards */}
+      <div className="px-4 py-6">
+        <AnimatePresence mode="wait">
+          {currentProfile && (
+            <ProfileCard
+              key={currentProfile.id}
+              profile={currentProfile}
+              onLike={() => handleAction('like')}
+              onPass={() => handleAction('pass')}
+              onSuperLike={() => handleAction('super_like')}
+            />
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* Match Modal */}
+      <MatchModal
+        isOpen={showMatch}
+        onClose={() => setShowMatch(false)}
+        matchedUser={lastMatch}
+        currentUser={currentUser}
+      />
+    </div>
+  );
+}

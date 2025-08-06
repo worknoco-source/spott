@@ -1,0 +1,197 @@
+
+import React, { useState, useEffect } from "react";
+import { User } from "@/entities/all";
+import { motion } from "framer-motion";
+import { Settings, Award, TrendingUp, MapPin, Calendar, Edit3 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+
+import ProfileStats from "../components/profile/ProfileStats";
+import AchievementCard from "../components/profile/AchievementCard";
+import EditProfileModal from "../components/profile/EditProfileModal";
+
+export default function Profile() {
+  const [currentUser, setCurrentUser] = useState(null);
+  const [showEditProfile, setShowEditProfile] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    loadProfile();
+  }, []);
+
+  const loadProfile = async () => {
+    try {
+      const user = await User.me();
+      setCurrentUser(user);
+    } catch (error) {
+      console.error("Error loading profile:", error);
+    }
+    setIsLoading(false);
+  };
+
+  const handleUpdateProfile = async (updatedData) => {
+    try {
+      await User.updateMyUserData(updatedData);
+      setCurrentUser(prev => ({ ...prev, ...updatedData }));
+      setShowEditProfile(false);
+    } catch (error) {
+      console.error("Error updating profile:", error);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-pulse">
+          <Award className="w-8 h-8 text-blue-500 animate-bounce" />
+        </div>
+      </div>
+    );
+  }
+
+  if (!currentUser) {
+    return (
+      <div className="min-h-screen flex items-center justify-center px-6">
+        <div className="text-center">
+          <h2 className="text-xl font-semibold mb-4">Profile not found</h2>
+          <Button onClick={loadProfile}>Retry</Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <div className="bg-white shadow-sm">
+        <div className="flex items-center justify-between p-4">
+          <h1 className="text-xl font-bold text-gray-900">Profile</h1>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setShowEditProfile(true)}
+          >
+            <Edit3 className="w-5 h-5" />
+          </Button>
+        </div>
+      </div>
+
+      <div className="space-y-6 pb-6">
+        {/* Profile Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-white mx-4 mt-4 rounded-2xl p-6 shadow-sm"
+        >
+          <div className="flex items-start space-x-4">
+            <div className="w-20 h-20 bg-gradient-to-br from-blue-400 to-blue-600 rounded-2xl flex items-center justify-center">
+              <span className="text-2xl font-bold text-white">
+                {currentUser.full_name?.[0]?.toUpperCase() || 'U'}
+              </span>
+            </div>
+            <div className="flex-1 min-w-0">
+              <h2 className="text-xl font-bold text-gray-900 mb-1">
+                {currentUser.full_name || 'User'}
+              </h2>
+              <p className="text-gray-600 text-sm mb-2">
+                {currentUser.age ? `${currentUser.age} years old` : 'Age not set'}
+              </p>
+              {currentUser.location && (
+                <div className="flex items-center text-gray-500 text-sm mb-2">
+                  <MapPin className="w-4 h-4 mr-1" />
+                  {currentUser.location}
+                </div>
+              )}
+              {currentUser.gym_name && (
+                <Badge variant="outline" className="text-xs">
+                  {currentUser.gym_name}
+                </Badge>
+              )}
+            </div>
+          </div>
+          
+          {currentUser.bio && (
+            <p className="text-gray-700 mt-4 text-sm leading-relaxed">
+              {currentUser.bio}
+            </p>
+          )}
+        </motion.div>
+
+        {/* Fitness Stats */}
+        <ProfileStats user={currentUser} />
+
+        {/* Goals & Preferences */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="bg-white mx-4 rounded-2xl p-6 shadow-sm"
+        >
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">Fitness Profile</h3>
+          
+          <div className="space-y-4">
+            {currentUser.fitness_goals && (
+              <div>
+                <p className="text-sm font-medium text-gray-700 mb-2">Goals</p>
+                <div className="flex flex-wrap gap-2">
+                  {currentUser.fitness_goals.map(goal => (
+                    <Badge key={goal} variant="secondary" className="text-xs">
+                      {goal.replace('_', ' ')}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            )}
+            
+            {currentUser.workout_style && (
+              <div>
+                <p className="text-sm font-medium text-gray-700 mb-2">Workout Style</p>
+                <div className="flex flex-wrap gap-2">
+                  {currentUser.workout_style.map(style => (
+                    <Badge key={style} variant="outline" className="text-xs">
+                      {style.replace('_', ' ')}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            )}
+            
+            {currentUser.experience_level && (
+              <div>
+                <p className="text-sm font-medium text-gray-700 mb-2">Experience</p>
+                <Badge className="bg-blue-100 text-blue-800 text-xs">
+                  {currentUser.experience_level}
+                </Badge>
+              </div>
+            )}
+          </div>
+        </motion.div>
+
+        {/* Achievements */}
+        {currentUser.achievements && currentUser.achievements.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+            className="bg-white mx-4 rounded-2xl p-6 shadow-sm"
+          >
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">Achievements</h3>
+            <div className="space-y-3">
+              {currentUser.achievements.map((achievement, index) => (
+                <AchievementCard key={index} achievement={achievement} />
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </div>
+
+      {/* Edit Profile Modal */}
+      <EditProfileModal
+        isOpen={showEditProfile}
+        onClose={() => setShowEditProfile(false)}
+        currentUser={currentUser}
+        onSave={handleUpdateProfile}
+      />
+    </div>
+  );
+}

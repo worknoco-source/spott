@@ -1,0 +1,125 @@
+
+import React, { useState, useEffect } from "react";
+import { User, Match } from "@/entities/all";
+import { motion } from "framer-motion";
+import { MessageCircle, Search, Users } from "lucide-react"; // Changed Heart to Users
+import { Input } from "@/components/ui/input";
+
+import ChatPreview from "../components/messages/ChatPreview";
+
+// Sample matches for demo
+const SAMPLE_MATCHES = [
+  {
+    id: "match1",
+    full_name: "Alex Rodriguez",
+    profile_photos: ["https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=100&h=100&fit=crop&crop=face"],
+    gym_name: "Gold's Gym Venice"
+  },
+  {
+    id: "match2", 
+    full_name: "Sarah Chen",
+    profile_photos: ["https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&h=100&fit=crop&crop=face"],
+    gym_name: "Equinox Market Street"
+  }
+];
+
+export default function Messages() {
+  const [currentUser, setCurrentUser] = useState(null);
+  const [matches, setMatches] = useState(SAMPLE_MATCHES);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const loadData = async () => {
+    try {
+      const user = await User.me();
+      setCurrentUser(user);
+      
+      // Try to get real matches, but fall back to sample data
+      try {
+        const userMatches = await Match.filter({ user_id: user.id, status: 'matched' });
+        const recipientMatches = await Match.filter({ matched_user_id: user.id, status: 'matched' });
+        
+        if (userMatches.length > 0 || recipientMatches.length > 0) {
+          const allMatches = [...userMatches, ...recipientMatches];
+          const uniqueUserIds = [...new Set(allMatches.map(m => 
+            m.user_id === user.id ? m.matched_user_id : m.user_id
+          ))];
+          
+          const allUsers = await User.list();
+          const matchedUsers = allUsers.filter(u => uniqueUserIds.includes(u.id));
+          setMatches(matchedUsers);
+        }
+      } catch (error) {
+        console.log("Using sample matches for demo");
+      }
+    } catch (error) {
+      console.error("Error loading user:", error);
+      setCurrentUser({
+        id: "current_user",
+        full_name: "You",
+        email: "you@fitconnect.com"
+      });
+    }
+    setIsLoading(false);
+  };
+
+  const filteredMatches = matches.filter(match => 
+    match.full_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    match.gym_name?.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-pulse">
+          <MessageCircle className="w-8 h-8 text-blue-500 animate-bounce" /> {/* Changed text-rose-500 to text-blue-500 */}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <div className="bg-white shadow-sm border-b border-gray-100">
+        <div className="p-4">
+          <h1 className="text-xl font-bold text-gray-900 mb-4">Messages</h1>
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Input
+              placeholder="Search conversations..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10 bg-gray-50 border-gray-200"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Matches List */}
+      <div className="space-y-1 pb-6">
+        {filteredMatches.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-16 px-6 text-center">
+            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mb-4"> {/* Changed bg-rose-100 to bg-blue-100 */}
+              <Users className="w-8 h-8 text-blue-500" /> {/* Changed Heart to Users and text-rose-500 to text-blue-500 */}
+            </div>
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">No matches yet</h3>
+            <p className="text-gray-500">Start connecting to find your gym partners!</p> {/* Changed text */}
+          </div>
+        ) : (
+          filteredMatches.map((match, index) => (
+            <ChatPreview
+              key={match.id}
+              user={match}
+              delay={index * 0.05}
+            />
+          ))
+        )}
+      </div>
+    </div>
+  );
+}

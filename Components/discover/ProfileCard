@@ -1,0 +1,146 @@
+
+import React from "react";
+import { motion } from "framer-motion";
+import { MapPin, Dumbbell, Star, Handshake, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+
+export default function ProfileCard({ profile, onLike, onPass, onSuperLike }) {
+  const profilePhoto = profile.profile_photos?.[0] || 
+    `https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=600&fit=crop&crop=face`;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.9, y: 50 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.9, y: -50 }}
+      transition={{ type: "spring", stiffness: 300, damping: 30 }}
+      className="relative bg-white rounded-3xl shadow-xl overflow-hidden"
+    >
+      {/* Profile Image */}
+      <div className="relative h-96 bg-gradient-to-t from-black/60 to-transparent">
+        <img
+          src={profilePhoto}
+          alt={profile.full_name}
+          className="w-full h-full object-cover"
+        />
+        
+        {/* Gradient Overlay */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+        
+        {/* Basic Info Overlay */}
+        <div className="absolute bottom-6 left-6 right-6 text-white">
+          <div className="flex items-center justify-between mb-2">
+            <h2 className="text-2xl font-bold">
+              {profile.full_name || 'Anonymous'}, {profile.age || '?'}
+            </h2>
+            {profile.experience_level && (
+              <Badge className="bg-blue-500 text-white border-0">
+                {profile.experience_level}
+              </Badge>
+            )}
+          </div>
+          
+          {profile.location && (
+            <div className="flex items-center text-white/90 mb-2">
+              <MapPin className="w-4 h-4 mr-1" />
+              <span className="text-sm">{profile.location}</span>
+            </div>
+          )}
+          
+          {profile.gym_name && (
+            <div className="flex items-center text-white/90">
+              <Dumbbell className="w-4 h-4 mr-1" />
+              <span className="text-sm">{profile.gym_name}</span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Profile Details */}
+      <div className="p-6 space-y-4">
+        {profile.bio && (
+          <p className="text-gray-700 text-sm leading-relaxed">{profile.bio}</p>
+        )}
+
+        {/* Fitness Stats */}
+        <div className="grid grid-cols-3 gap-4">
+          {profile.max_bench && (
+            <div className="text-center p-3 bg-gray-50 rounded-xl">
+              <p className="text-lg font-bold text-gray-900">{profile.max_bench}</p>
+              <p className="text-xs text-gray-500">Bench</p>
+            </div>
+          )}
+          {profile.max_squat && (
+            <div className="text-center p-3 bg-gray-50 rounded-xl">
+              <p className="text-lg font-bold text-gray-900">{profile.max_squat}</p>
+              <p className="text-xs text-gray-500">Squat</p>
+            </div>
+          )}
+          {profile.max_deadlift && (
+            <div className="text-center p-3 bg-gray-50 rounded-xl">
+              <p className="text-lg font-bold text-gray-900">{profile.max_deadlift}</p>
+              <p className="text-xs text-gray-500">Deadlift</p>
+            </div>
+          )}
+        </div>
+
+        {/* Fitness Goals */}
+        {profile.fitness_goals && profile.fitness_goals.length > 0 && (
+          <div>
+            <p className="text-sm font-medium text-gray-700 mb-2">Goals</p>
+            <div className="flex flex-wrap gap-2">
+              {profile.fitness_goals.slice(0, 3).map(goal => (
+                <Badge key={goal} variant="secondary" className="text-xs">
+                  {goal.replace('_', ' ')}
+                </Badge>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Workout Styles */}
+        {profile.workout_style && profile.workout_style.length > 0 && (
+          <div>
+            <p className="text-sm font-medium text-gray-700 mb-2">Workout Style</p>
+            <div className="flex flex-wrap gap-2">
+              {profile.workout_style.slice(0, 3).map(style => (
+                <Badge key={style} variant="outline" className="text-xs">
+                  {style.replace('_', ' ')}
+                </Badge>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Action Buttons */}
+      <div className="flex justify-center items-center p-6 pt-0 space-x-4">
+        <Button
+          onClick={onPass}
+          size="lg"
+          variant="outline"
+          className="w-14 h-14 rounded-full border-2 border-gray-300 hover:border-gray-400 hover:bg-gray-50"
+        >
+          <X className="w-6 h-6 text-gray-600" />
+        </Button>
+        
+        <Button
+          onClick={onSuperLike}
+          size="lg"
+          className="w-14 h-14 rounded-full bg-amber-500 hover:bg-amber-600 border-0"
+        >
+          <Star className="w-6 h-6 text-white" />
+        </Button>
+        
+        <Button
+          onClick={onLike}
+          size="lg"
+          className="w-14 h-14 rounded-full bg-blue-500 hover:bg-blue-600 border-0"
+        >
+          <Handshake className="w-6 h-6 text-white" />
+        </Button>
+      </div>
+    </motion.div>
+  );
+}
